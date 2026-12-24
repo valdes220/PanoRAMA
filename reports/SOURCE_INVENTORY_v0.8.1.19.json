@@ -1,7 +1,7 @@
 {
   "source": "source__v0.8.1.19/work_08119",
-  "fileCount": 61,
-  "totalBytes": 2533968,
+  "fileCount": 62,
+  "totalBytes": 2533969,
   "files": [
     {
       "path": "╨Ю╤В╤З╤С╤В_╨╛_╤А╨╡╨░╨╗╨╕╨╖╨░╤Ж╨╕╨╕_╤Н╤В╨░╨┐╨╛╨▓_1-4_v0.8.1.18.md",
@@ -292,6 +292,11 @@
       "path": "shared/project.schema.json",
       "bytes": 15302,
       "sha256": "7d5f87408384292aed39b9c53b874bed3c338688f272133bbe94b188c527125e"
+    },
+    {
+      "path": "tours/.gitkeep",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
     },
     {
       "path": "viewer/index.html",
