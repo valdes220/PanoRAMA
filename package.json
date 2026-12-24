@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "serve": "node tests/server.cjs",
+    "check": "node tests/static.cjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  }
+}
