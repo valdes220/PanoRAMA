@@ -1,0 +1,189 @@
+{
+  "schemaVersion": "2.0.0",
+  "id": "demo-tour",
+  "title": "Архитектурный проект — демонстрация",
+  "description": "Обзорная сцена, интерактивные объекты и панорамный шоурум",
+  "startSceneId": "entrance",
+  "viewer": {
+    "showProjectTitle": true,
+    "showSceneList": true,
+    "showMap": true,
+    "showFullscreen": true,
+    "showHotspotLabels": true
+  },
+  "maps": [
+    {
+      "id": "masterplan",
+      "title": "План объекта",
+      "image": "maps/masterplan.jpg"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "entrance",
+      "title": "Главный вход",
+      "panorama": "panoramas/entrance.jpg",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0,
+        "hfov": 100
+      },
+      "mapPosition": {
+        "mapId": "masterplan",
+        "x": 0.22,
+        "y": 0.72
+      },
+      "hotspots": [
+        {
+          "id": "to-lobby",
+          "type": "scene",
+          "title": "Перейти в холл",
+          "pitch": -3,
+          "yaw": 35,
+          "targetSceneId": "lobby"
+        },
+        {
+          "id": "welcome-info",
+          "type": "info",
+          "title": "О проекте",
+          "pitch": 4,
+          "yaw": -45,
+          "cardId": "about"
+        },
+        {
+          "id": "hotspot-1797379244676",
+          "type": "info",
+          "title": "Новая информация",
+          "pitch": -11.76,
+          "yaw": -43.86,
+          "cardId": "about"
+        }
+      ]
+    },
+    {
+      "id": "lobby",
+      "title": "Главный холл",
+      "panorama": "panoramas/lobby.jpg",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0,
+        "hfov": 100
+      },
+      "mapPosition": {
+        "mapId": "masterplan",
+        "x": 0.5,
+        "y": 0.48
+      },
+      "hotspots": [
+        {
+          "id": "back-entrance",
+          "type": "scene",
+          "title": "К главному входу",
+          "pitch": -2,
+          "yaw": 180,
+          "targetSceneId": "entrance"
+        },
+        {
+          "id": "to-atrium",
+          "type": "scene",
+          "title": "Перейти в атриум",
+          "pitch": -4,
+          "yaw": 20,
+          "targetSceneId": "atrium"
+        }
+      ]
+    },
+    {
+      "id": "atrium",
+      "title": "Атриум",
+      "panorama": "panoramas/atrium.jpg",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0,
+        "hfov": 100
+      },
+      "mapPosition": {
+        "mapId": "masterplan",
+        "x": 0.78,
+        "y": 0.28
+      },
+      "hotspots": [
+        {
+          "id": "back-lobby",
+          "type": "scene",
+          "title": "Вернуться в холл",
+          "pitch": -2,
+          "yaw": -150,
+          "targetSceneId": "lobby"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "about",
+      "title": "О пространстве",
+      "body": "Вы находитесь в демонстрационном шоуруме. Перемещайтесь между панорамами и изучайте пространство."
+    }
+  ],
+  "overview": {
+    "title": "Пространство, которое можно изучить",
+    "description": "Вращайте обзорную сцену. Выберите здание, чтобы открыть его описание и перейти в панорамный шоурум.",
+    "frames": [
+      "overview/frame-00.jpg",
+      "overview/frame-01.jpg",
+      "overview/frame-02.jpg",
+      "overview/frame-03.jpg",
+      "overview/frame-04.jpg",
+      "overview/frame-05.jpg",
+      "overview/frame-06.jpg",
+      "overview/frame-07.jpg",
+      "overview/frame-08.jpg",
+      "overview/frame-09.jpg",
+      "overview/frame-10.jpg",
+      "overview/frame-11.jpg",
+      "overview/frame-12.jpg",
+      "overview/frame-13.jpg",
+      "overview/frame-14.jpg",
+      "overview/frame-15.jpg",
+      "overview/frame-16.jpg",
+      "overview/frame-17.jpg",
+      "overview/frame-18.jpg",
+      "overview/frame-19.jpg",
+      "overview/frame-20.jpg",
+      "overview/frame-21.jpg",
+      "overview/frame-22.jpg",
+      "overview/frame-23.jpg"
+    ],
+    "startFrame": 0,
+    "interaction": "drag"
+  },
+  "objects": [
+    {
+      "id": "main-building",
+      "title": "Главное здание",
+      "label": "Главное здание",
+      "body": "Центральный объект проекта. Здесь может находиться описание архитектурной концепции, площади, инфраструктуры, материалов, планировочных решений и преимуществ. В реальном проекте карточка будет содержать подготовленные изображения, видео и ссылки.",
+      "image": "panoramas/entrance.jpg",
+      "showroomId": "main-showroom",
+      "hitArea": {
+        "x": 0.34,
+        "y": 0.29,
+        "w": 0.34,
+        "h": 0.48
+      }
+    }
+  ],
+  "showrooms": [
+    {
+      "id": "main-showroom",
+      "title": "Шоурум главного здания",
+      "startSceneId": "entrance",
+      "sceneIds": [
+        "entrance",
+        "lobby",
+        "atrium"
+      ]
+    }
+  ]
+}

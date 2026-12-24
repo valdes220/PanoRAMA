@@ -67,7 +67,7 @@ test('Editor autosave survives reload and opens matching Viewer', async ({page},
 test('JSON import and ZIP export round-trip', async ({page}, info) => {
   await page.goto('/editor/');
   await expect(page.locator('#page-title')).toContainText('Архитектурный проект');
-  await page.locator('#import-file').setInputFiles(path.resolve('source__v0.8.1.20/work_08120/projects/demo-tour/project.json'));
+  await page.locator('#import-file').setInputFiles(path.resolve('source__v0.8.1.21/work_08121/projects/demo-tour/project.json'));
   await expect(page.locator('#save-status')).toContainText('Сохранено локально');
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#export-button').click();
@@ -119,10 +119,10 @@ test('Website root opens the demo Viewer', async ({page}) => {
 });
 
 test('Standalone package URL takes precedence over a stale local project', async ({page}) => {
-  const siteBase = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:19051';
+  const siteBase = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:19413';
   const siteUrl = value => new URL(value, siteBase.replace(/\/$/,'')+'/').href;
-  const packageProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.20/work_08120/tours/demo-tour-publish/project.json'),'utf8'));
-  const staleProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.20/work_08120/projects/demo-tour/project.json'),'utf8'));
+  const packageProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.21/work_08121/tours/demo-tour-publish/project.json'),'utf8'));
+  const staleProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.21/work_08121/projects/demo-tour/project.json'),'utf8'));
   staleProject.title = 'Устаревший проект из локального хранилища';
   const assetRequests = [];
   page.on('request', request=>{if(request.url().includes('/tours/demo-tour-publish/assets/')) assetRequests.push(request.url());});
@@ -145,4 +145,34 @@ test('Standalone package URL takes precedence over a stale local project', async
   await expect(page.locator('#loading-state')).toBeHidden();
   await expect(page.locator('#error-state')).toBeHidden();
   expect(assetRequests.some(url=>url.includes('/assets/0002-entrance-jpg.jpg'))).toBe(true);
+});
+
+
+test('Editor layout stays readable on narrow screens with long descriptions', async ({page}, info) => {
+  for (const viewport of [{width:390,height:844},{width:768,height:1024}]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/editor/');
+    await expect(page.locator('#overview-description')).toBeVisible();
+    await page.locator('#overview-description').fill('Описание проекта. '.repeat(40));
+    const layout = await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,field:document.querySelector('#overview-description').getBoundingClientRect().toJSON()}));
+    expect(layout.scroll).toBeLessThanOrEqual(layout.width);
+    expect(layout.field.left).toBeGreaterThanOrEqual(0);
+    expect(layout.field.right).toBeLessThanOrEqual(layout.width+1);
+    await page.screenshot({path:info.outputPath(`editor-${viewport.width}.png`),fullPage:true});
+  }
+});
+
+test('Viewer keeps long guest content inside scrollable mobile cards', async ({page}, info) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/viewer/');
+  await page.locator('.object-hotspot').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#object-card')).toBeVisible();
+  await page.locator('#object-card-title').evaluate(el=>{el.textContent='Архитектурный проект с длинным названием для проверки переноса строки';});
+  await page.locator('#object-card-body').evaluate(el=>{el.textContent='Подробное описание объекта для проверки прокрутки карточки и отсутствия горизонтального переполнения. '.repeat(80);});
+  const card = await page.locator('.object-card-content').evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,height:el.clientHeight,scrollHeight:el.scrollHeight,viewport:innerHeight}));
+  expect(card.scrollWidth).toBeLessThanOrEqual(card.width+1);
+  expect(card.height).toBeLessThanOrEqual(card.viewport);
+  expect(card.scrollHeight).toBeGreaterThan(card.height);
+  await page.screenshot({path:info.outputPath('viewer-long-mobile-card.png'),fullPage:true});
 });

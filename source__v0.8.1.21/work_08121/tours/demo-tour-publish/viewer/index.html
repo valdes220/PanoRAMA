@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101916"><title>Интерактивная презентация</title>
+  <link rel="stylesheet" href="../engine/pannellum/pannellum.css"><link rel="stylesheet" href="./viewer.css">
+</head>
+<body>
+<main class="app-shell" id="app-shell">
+  <section class="overview-view" id="overview-view">
+    <div class="overview-image-wrap" id="overview-image-wrap"><img id="overview-image" alt="Обзорная сцена проекта" draggable="false"><div class="image-shade"></div><div id="object-hotspots" class="object-hotspots"></div></div>
+    <header class="topbar"><div class="brand"><span class="brand-mark">360</span><div><strong id="project-title">Проект</strong><small id="project-subtitle">Интерактивная презентация</small></div></div><div class="top-actions"><button class="icon-button" id="overview-fullscreen" title="Полный экран">⛶</button></div></header>
+    <div class="overview-copy"><span class="eyebrow">ИНТЕРАКТИВНЫЙ ОБЗОР</span><h1 id="overview-heading">Осмотрите проект</h1><p id="overview-description">Перетаскивайте изображение и выбирайте объекты, чтобы узнать о них больше.</p></div>
+    <div class="drag-hint"><span class="drag-icon">↔</span> Потяните, чтобы вращать сцену</div>
+    <div class="frame-counter" id="frame-counter">01 / 24</div>
+  </section>
+  <section class="showroom-view" id="showroom-view" hidden>
+    <div id="panorama" aria-label="Сферическая панорама шоурума"></div>
+    <header class="topbar showroom-topbar"><button class="back-button" id="back-to-card">← <span>К объекту</span></button><div class="brand"><span class="brand-mark">360</span><div><strong id="showroom-project-title">Шоурум</strong><small id="showroom-scene-title">Загрузка…</small></div></div><div class="top-actions"><button class="icon-button" id="map-toggle" title="План">⌖</button><button class="icon-button" id="showroom-fullscreen" title="Полный экран">⛶</button></div></header>
+    <nav class="scene-dock" id="scene-dock"></nav>
+    <aside class="map-panel" id="map-panel" hidden><div class="panel-heading"><strong>Навигация</strong><select id="map-select" aria-label="Выбрать этаж или зону"></select><button class="close-button" id="map-close">×</button></div><div class="map-canvas" id="map-canvas"><img id="map-image" alt="План объекта"><div id="map-markers"></div></div><p class="map-help">Нажмите на номер панорамы, чтобы перейти в неё. Список сверху переключает этажи и зоны.</p></aside>
+    <section class="info-card panorama-card" id="panorama-card" hidden><button class="close-button card-close" id="panorama-card-close">×</button><p class="eyebrow">ИНФОРМАЦИЯ</p><h2 id="panorama-card-title"></h2><p id="panorama-card-body"></p><div id="panorama-card-media"></div></section>
+  </section>
+  <section class="object-card" id="object-card" hidden aria-modal="true" role="dialog" aria-labelledby="object-card-title"><div class="card-backdrop" id="card-backdrop"></div><article class="object-card-panel"><button class="close-button object-card-close" id="object-card-close" aria-label="Закрыть">×</button><div class="object-card-media"><div class="object-card-image" id="object-card-image"></div><div class="object-card-gallery" id="object-card-gallery"></div></div><div class="object-card-content"><p class="eyebrow">ОБЪЕКТ ПРОЕКТА</p><h2 id="object-card-title"></h2><p id="object-card-body"></p><div class="object-card-modules" id="object-card-modules"></div><div class="object-card-actions"><button class="primary-button" id="open-showroom">Открыть шоурум <span>↗</span></button><button class="secondary-button" id="return-overview">Вернуться к обзору</button></div></div></article></section>
+  <div class="loading-state" id="loading-state">Загружаем презентацию…</div><div class="error-state" id="error-state" hidden></div>
+</main>
+<script src="../engine/pannellum/pannellum.js"></script><script src="./viewer.js"></script>
+</body></html>
