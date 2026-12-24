@@ -8,7 +8,7 @@
 
 | Проверка | Статус | Результат |
 |---|---|---|
-| `npm test -- --workers=1 --reporter=list` | PASS | 12 passed (10.5s), exit code 0 |
+| `npm test -- --workers=1 --reporter=list` | PASS | 12 passed (10.7s), exit code 0; HTTP server targets v0.8.1.22 |
 | Touch tap по hit-area на эмулируемом Chrome 390×844 | PASS | Tap открыл карточку объекта «Главное здание» |
 | Touch-видимость маркера | PASS | Подпись отображается без hover; лишняя заливка большой hit-area убрана |
 | Editor 390×844 и 768×1024, длинное описание | PASS | Горизонтального переполнения нет |
