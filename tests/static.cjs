@@ -26,7 +26,7 @@ collect(project);
 const missing = [...new Set(media)].filter(v=>v && !/^(data:|blob:|https?:|\/\/)/i.test(v))
   .filter(v=>!fs.existsSync(path.resolve(root,'projects/demo-tour',decodeURIComponent(v.split(/[?#]/)[0]))));
 check('Demo local media (' + new Set(media).size + ' references)', missing);
-for (const page of ['index.html','editor/index.html','viewer/index.html','embed-demo/index.html']) {
+for (const page of ['index.html','editor/index.html','viewer/index.html','embed-demo/index.html','tours/index.html']) {
   const html = read(page), ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);
   check(page + ' unique IDs', ids.filter((id,i)=>ids.indexOf(id)!==i));
   const refs = [...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)].map(m=>m[1])
