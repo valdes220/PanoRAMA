@@ -11,6 +11,7 @@ Viewer теперь использует проект по явному пара
 | `node --check` для обоих изменённых Viewer-файлов и тестовых JS-файлов | PASS | Синтаксис корректен |
 | `npm run check` | PASS | JSON Schema, 28 ссылок на демо-медиа, DOM ID и локальные ссылки, включая `tours/index.html` |
 | `npx playwright test --workers=1 --reporter=list` при `PLAYWRIGHT_EXTERNAL_SERVER=1` | PASS | 9 из 9 сценариев, включая stale IndexedDB → опубликованный Viewer → открытие панорамы |
+| Браузерный smoke-test гостевой ссылки на GitHub Pages | PASS | Устаревший локальный `demo-tour` не подменил проект из ZIP; панорама загружена из `assets/` |
 | Проверка ZIP релиза через .NET ZipArchive | PASS | 104 записи прочитаны, 9 526 827 байт распакованного содержимого |
 | `node tests/inventory.cjs` | PASS | Инвентаризация v0.8.1.20: 103 файла |
 | `node tests/compare.cjs` | PASS | Сравнение с v0.8.1.14 |

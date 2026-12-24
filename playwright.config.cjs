@@ -8,7 +8,7 @@ module.exports = defineConfig({
     baseURL: process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:${testPort}`,
     browserName: 'chromium',
     channel: 'chrome',
-    launchOptions: {args:['--no-proxy-server']},
+    launchOptions: process.env.PLAYWRIGHT_BASE_URL ? {} : {args:['--no-proxy-server']},
     viewport: {width:1440, height:900},
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'

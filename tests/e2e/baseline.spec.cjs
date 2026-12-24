@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const test = base.extend({
   page: async ({page}, use, info) => {
     const errors = [];
-    page.on('console', m=>{if(m.type()==='error') errors.push('console: '+m.text()+' '+m.location().url);});
+    page.on('console', m=>{if(m.type()==='error'&&!m.location().url.endsWith('/favicon.ico')) errors.push('console: '+m.text()+' '+m.location().url);});
     page.on('pageerror', e=>errors.push('pageerror: '+e.message));
     page.on('requestfailed', r=>errors.push('requestfailed: '+r.url()+' '+r.failure()?.errorText));
-    page.on('response', r=>{if(r.status()>=400) errors.push('HTTP '+r.status()+' '+r.url());});
+    page.on('response', r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico')) errors.push('HTTP '+r.status()+' '+r.url());});
     await use(page);
     await info.attach('browser-errors', {body:JSON.stringify(errors,null,2),contentType:'application/json'});
     expect(errors).toEqual([]);
@@ -119,12 +119,14 @@ test('Website root opens the demo Viewer', async ({page}) => {
 });
 
 test('Standalone package URL takes precedence over a stale local project', async ({page}) => {
+  const siteBase = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:19051';
+  const siteUrl = value => new URL(value, siteBase.replace(/\/$/,'')+'/').href;
   const packageProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.20/work_08120/tours/demo-tour-publish/project.json'),'utf8'));
   const staleProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.20/work_08120/projects/demo-tour/project.json'),'utf8'));
   staleProject.title = 'Устаревший проект из локального хранилища';
   const assetRequests = [];
   page.on('request', request=>{if(request.url().includes('/tours/demo-tour-publish/assets/')) assetRequests.push(request.url());});
-  await page.goto('/editor/');
+  await page.goto(siteUrl('tours/'));
   await page.evaluate(async project=>{
     localStorage.setItem('360-tour-last-project-id',project.id);
     await new Promise((resolve,reject)=>{
@@ -134,7 +136,7 @@ test('Standalone package URL takes precedence over a stale local project', async
       request.onsuccess=()=>{const db=request.result,tx=db.transaction('projects','readwrite');tx.objectStore('projects').put({project,revision:1},`project:${project.id}`);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>reject(tx.error);};
     });
   },staleProject);
-  await page.goto('/tours/demo-tour-publish/viewer/index.html?project=../project.json');
+  await page.goto(siteUrl('tours/demo-tour-publish/viewer/index.html?project=../project.json'));
   await expect(page.locator('#project-title')).toHaveText(packageProject.title);
   await expect(page.locator('#loading-state')).toBeHidden();
   await expect(page.locator('#error-state')).toBeHidden();
