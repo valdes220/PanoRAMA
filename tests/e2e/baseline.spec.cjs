@@ -66,7 +66,7 @@ test('Editor autosave survives reload and opens matching Viewer', async ({page},
 test('JSON import and ZIP export round-trip', async ({page}, info) => {
   await page.goto('/editor/');
   await expect(page.locator('#page-title')).toContainText('Архитектурный проект');
-  await page.locator('#import-file').setInputFiles(path.resolve('source__v0.8.1.18/work_08118/projects/demo-tour/project.json'));
+  await page.locator('#import-file').setInputFiles(path.resolve('source__v0.8.1.19/work_08119/projects/demo-tour/project.json'));
   await expect(page.locator('#save-status')).toContainText('Сохранено локально');
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#export-button').click();
@@ -75,6 +75,11 @@ test('JSON import and ZIP export round-trip', async ({page}, info) => {
   expect(await download.failure()).toBeNull();
   const zip = info.outputPath('demo-export.zip');
   await download.saveAs(zip);
+  const {execFileSync} = require('node:child_process');
+  const zipReport = execFileSync(process.execPath, ['tests/zip-check.cjs', zip], {encoding:'utf8'});
+  const frameCounts = JSON.parse(zipReport.match(/Project overview frames: (.+)/)[1]);
+  expect(frameCounts.length).toBeGreaterThan(0);
+  expect(frameCounts.every(count=>count===24)).toBe(true);
   await page.locator('#import-file').setInputFiles(zip);
   await expect(page.locator('#save-status')).toContainText('Загружен файл: demo-export.zip', {timeout:30000});
   await page.locator('#open-viewer-preview').click();

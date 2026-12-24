@@ -22,4 +22,6 @@ for(let i=0;i<count;i++){
   p+=46+nl+el+cl;
 }
 console.log('PASS ZIP structure and CRC: '+count+' entries');
-console.log('Project overview frames: '+JSON.stringify(project?.overviewScenes?.map(s=>s.frames?.length ?? 'missing')));
+const frameCounts=[...(project?.overviewScenes||[]).map(s=>s.frames?.length ?? 'missing'),...(Array.isArray(project?.overview?.frames)?[project.overview.frames.length]:[])];
+console.log('Project overview frames: '+JSON.stringify(frameCounts));
+if(!frameCounts.length || frameCounts.some(count=>typeof count!=='number'||count<1)) throw Error('Exported project is missing overview frames');

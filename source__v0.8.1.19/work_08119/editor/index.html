@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>360° Tour — Конструктор</title>
+  <link rel="stylesheet" href="../engine/pannellum/pannellum.css">
+  <link rel="stylesheet" href="./editor.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" id="open-viewer-preview" href="../viewer/" title="Открыть просмотрщик текущего проекта">
+      <span class="brand-mark">360</span>
+      <span><b>Конструктор презентаций</b><small>Рабочее пространство проекта</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="save-indicator" id="save-status">Загрузка проекта…</span>
+      <label class="button secondary" for="import-file">Открыть проект</label>
+      <input id="import-file" type="file" accept="application/json,.json,.zip,application/zip" hidden>
+      <button id="export-button" class="button primary">Скачать ZIP-пакет</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <div class="project-heading">
+      <div><span class="eyebrow">ТЕКУЩИЙ ПРОЕКТ</span><h1 id="page-title">Демонстрационный проект</h1><p>Соберите обзор, добавьте объекты и свяжите их с панорамными шоурумами.</p></div>
+      <span class="local-badge"><i></i> Локальная работа</span>
+    </div>
+
+    <nav class="main-nav" aria-label="Разделы проекта">
+      <button class="tab active" data-tab="overview"><span class="nav-number">01</span><span><b>Обзор</b><small>Главная сцена и ракурсы</small></span></button>
+      <button class="tab" data-tab="project"><span class="nav-number">02</span><span><b>Проект</b><small>Общие данные и материалы</small></span></button>
+      <button class="tab" data-tab="scene"><span class="nav-number">03</span><span><b>Шоурумы</b><small>Панорамы и навигация</small></span></button>
+    </nav>
+
+    <section id="tab-overview" class="tab-panel">
+      <div class="section-intro"><div><span class="step-label">ШАГ 1 · ГЛАВНЫЙ ЭКРАН</span><h2>Обзор проекта</h2><p>Это первое, что увидит посетитель. Добавьте подготовленные кадры, затем отметьте на сцене объекты для перехода к подробностям.</p></div></div>
+      <div class="panel-card">
+        <div class="card-heading"><div><h3>Последовательность ракурсов</h3><p>Укажите пути к изображениям в порядке вращения. Один путь — одна строка.</p></div><span class="help-chip">Рекомендуется 24–36 кадров</span></div>
+          <div class="card-editor overview-scene-manager"><div class="card-heading"><div><strong>Обзорные сцены проекта</strong><p>Основной обзор и инвестиционное окружение — отдельные последовательности.</p></div><button id="add-overview-scene" class="button secondary" type="button">＋ Добавить сцену</button></div><div class="file-picker-row"><label class="field full">Активная обзорная сцена<select id="overview-scene-select"></select></label><button id="overview-up" class="button secondary" type="button">↑</button><button id="overview-down" class="button secondary" type="button">↓</button><button id="duplicate-overview-scene" class="button secondary" type="button">Дублировать</button><button id="delete-overview-scene" class="button danger" type="button">Удалить</button></div><div class="file-picker-row"><label class="field full">Переходы на другие обзорные сцены<select id="overview-target-scene"></select></label><button id="add-overview-transition" class="button secondary" type="button">＋ Поставить маркер перехода</button></div><small>После нажатия «Поставить маркер» кликните по кадру ниже, чтобы указать место маркера.</small><div id="overview-transition-list" class="cards-list"></div><div class="card-heading"><strong>Навигационные маркеры</strong><button id="add-overview-marker" class="button secondary" type="button">＋ Поставить маркер</button></div><p class="muted">Маркер может вести в шоурум, обзорную сцену, отдельную панораму или карточку объекта.</p><div id="overview-marker-list" class="cards-list"></div></div>
+        <div class="card-editor"><div class="card-heading"><div><strong>Редактор полигонального контура</strong><p>Выберите объект и расставьте точки по его силуэту. Клик по изображению добавляет точку; «Замкнуть контур» завершает форму.</p></div></div><div class="file-picker-row"><label class="field full">Объект<select id="polygon-object-select"></select></label><label class="field">Кадр настройки контура и маркеров<input id="polygon-frame-index" type="number" min="1" value="1"></label><button id="polygon-draw-toggle" class="button secondary" type="button" aria-pressed="false">＋ Рисовать контур</button><button id="polygon-undo" class="button secondary" type="button">Отменить точку</button><button id="polygon-save-keyframe" class="button secondary" type="button">Сохранить ключевой контур</button><button id="polygon-close" class="button secondary" type="button">Замкнуть контур</button><button id="polygon-clear" class="button danger" type="button">Очистить</button></div><p class="muted" id="polygon-keyframe-status">Создайте контур на первом кадре, затем добавляйте ключевые контуры только там, где форма заметно меняется. Между ключевыми кадрами контур будет интерполироваться автоматически.</p><div class="form-grid contour-style-controls"><label class="field">Цвет обводки<input id="polygon-color" type="color" value="#b9e2d0"></label><label class="field">Цвет заливки<input id="polygon-fill-color" type="color" value="#b9e2d0"></label><label class="field">Прозрачность заливки<input id="polygon-opacity" type="range" min="0" max="100" value="18"></label></div><div id="overview-contour-stage" class="overview-contour-stage"><img id="overview-contour-image" alt="Кадр обзорной сцены"><svg id="overview-contour-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg><div id="overview-marker-overlay" class="overview-marker-overlay"></div></div></div>
+        <div class="form-grid">
+        <label class="field full">Название обзорной сцены<input id="overview-title" type="text" placeholder="Например, Обзор комплекса"></label>
+          <label class="field full">Краткое описание<textarea id="overview-description" rows="2" placeholder="Что посетитель видит на главном экране"></textarea></label>
+          <label class="field">Чувствительность вращения (px на кадр)<input id="overview-interval" type="number" min="8" max="600" step="1" value="80"><small>Сколько пикселей нужно протянуть сцену, чтобы перейти на следующий кадр. Например, 80 — один кадр на каждые 80 px. Больше значение — медленнее вращение.</small></label>
+          <div class="field full"><span>Файлы кадров обзорной сцены</span><div class="file-picker-row"><label class="button secondary file-button" for="overview-frame-files">Выбрать кадры</label><input id="overview-frame-files" type="file" accept="image/*" multiple hidden><span id="overview-frame-count" class="file-note">Файлы не выбраны</span></div><small>Можно выделить сразу всю последовательность. Кадры будут упорядочены по имени файла.</small><div id="overview-frame-previews" class="media-preview-grid"></div><textarea id="overview-frames" hidden></textarea></div>
+        </div>
+      </div>
+      <div class="panel-card">
+        <div class="card-heading"><div><span class="step-label">ШАГ 2 · ИНТЕРАКТИВНОСТЬ</span><h3>Объекты на обзорной сцене</h3><p>Каждый объект открывает собственную карточку. Из карточки посетитель сможет перейти в связанный шоурум.</p></div><button id="add-overview-object" class="button primary">＋ Добавить объект</button></div>
+        <div id="overview-objects" class="cards-list"></div>
+        <div class="empty-hint">Пока объектов нет. Нажмите «Добавить объект», чтобы создать первую точку входа в карточку.</div>
+      </div>
+    </section>
+
+    <section id="tab-project" class="tab-panel" hidden>
+      <div class="section-intro"><div><span class="step-label">НАСТРОЙКИ</span><h2>Проект и материалы</h2><p>Здесь находятся общие сведения и файлы навигации. Содержимое карточек объектов редактируется в разделе «Обзор».</p></div></div>
+      <div class="panel-card"><div class="card-heading"><div><h3>Структура проекта</h3><p>Обзорные сцены, объекты, шоурумы, панорамы, карточки и планы в одном месте.</p></div><button id="refresh-project-tree" class="button secondary" type="button">Обновить</button></div><div id="project-tree" class="project-tree"></div></div>
+      <div class="panel-card"><div class="card-heading"><div><h3>Диагностика проекта</h3><p>Проверка ссылок, назначений, ресурсов и размера проекта перед экспортом.</p></div><div class="inline-actions"><button id="run-project-audit" class="button secondary" type="button">Проверить проект</button><button id="restore-last-backup" class="button secondary" type="button">Восстановить копию</button></div></div><div id="project-audit-results" class="project-audit-results"><p class="empty-state">Нажмите «Проверить проект», чтобы получить отчёт.</p></div></div>
+      <div class="panel-card"><div class="card-heading"><div><h3>Библиотека медиа</h3><p>Список используемых файлов и мест их повторного использования.</p></div><button id="refresh-media-library" class="button secondary" type="button">Обновить список</button></div><div id="media-library-list" class="media-library-list"></div></div>
+      <div class="panel-card"><div class="card-heading"><div><h3>Основные сведения</h3><p>Название и описание проекта</p></div></div>
+        <div class="form-grid"><label class="field full">Название проекта<input id="project-title" type="text"></label><label class="field full">Описание<textarea id="project-description" rows="3"></textarea></label><label class="field">Резервная стартовая панорама (для совместимости)<select id="start-scene"></select></label><label class="field">Системный ID проекта<input id="project-id" type="text"></label></div>
+      </div>
+      <div class="panel-card"><div class="card-heading"><div><h3>Элементы интерфейса просмотрщика</h3><p>Настройки того, что будет доступно посетителю</p></div></div><div class="toggle-grid">
+        <label><input id="show-title" type="checkbox"> Название проекта</label><label><input id="show-scenes" type="checkbox"> Список панорам</label><label><input id="show-map" type="checkbox"> Карта</label><label><input id="show-fullscreen" type="checkbox"> Полный экран</label><label><input id="show-labels" type="checkbox"> Подписи маркеров</label>
+      </div></div>
+      <div class="panel-card"><div class="card-heading"><div><h3>Карты и планы</h3><p>Добавьте отдельное изображение для каждого этажа или зоны. Укажите корпус, этаж и секцию — эти подписи появятся в переключателе карты в Viewer.</p></div><button id="add-map" class="button secondary">＋ Добавить карту</button></div><div class="map-workflow-note"><b>Как настроить:</b> 1) добавьте план и подпишите этаж; 2) выберите панораму в разделе «Шоурумы»; 3) нажмите на нужное место на плане ниже — панорама автоматически привяжется к этой карте. Повторите для остальных панорам и этажей.</div><div id="maps-list" class="maps-list"></div></div>
+    </section>
+
+    <section id="tab-scene" class="tab-panel" hidden>
+      <div class="section-intro"><div><span class="step-label">ШАГ 3 · ПОГРУЖЕНИЕ</span><h2>Шоурумы</h2><p>Шоурум — это отдельный панорамный тур объекта. Создайте его, добавьте панорамы и расставьте переходы и информационные точки.</p></div><button id="add-scene" class="button primary">＋ Создать панораму</button></div>
+      <div class="panel-card showroom-manager"><div class="card-heading"><div><h3>Управление шоурумами</h3><p>Шоурум — отдельная подборка панорам. В одном проекте можно создать несколько шоурумов и назначить им разные панорамы.</p></div><button id="add-showroom" class="button secondary" type="button">＋ Создать шоурум</button></div><div id="showrooms-list" class="cards-list"></div></div><div class="panel-card scene-manager"><div class="card-heading"><div><h3>Панорамы шоурума</h3><p>Выберите панораму, чтобы изменить её параметры и содержимое.</p></div><span class="help-chip">Выбранная панорама редактируется ниже</span></div><div id="scene-list" class="scene-list"></div><div class="inline-actions"><button id="move-scene-up" class="button secondary" type="button">↑ Выше</button><button id="move-scene-down" class="button secondary" type="button">↓ Ниже</button><button id="duplicate-scene" class="button secondary" type="button">Дублировать панораму</button></div><div id="empty-scene" class="empty-state">Панорам пока нет. Нажмите «Создать панораму», чтобы добавить первую.</div></div>
+      <div class="scene-work-grid">
+        <div class="panel-card"><div class="card-heading"><div><h3>Просмотр и настройки</h3><p id="scene-id-label">Выберите панораму выше</p></div><button id="delete-scene" class="button danger">Удалить</button></div>
+          <div id="scene-fields" class="form-grid" hidden><label class="field full">Название панорамы<input id="scene-title" type="text"></label><div class="field full"><span>В каких шоурумах показывать эту панораму</span><div id="scene-showrooms" class="showroom-membership-list"></div><small>Отметьте один или несколько шоурумов. Одна панорама может использоваться в разных турах.</small></div><div class="field full"><span>Панорама</span><div class="file-picker-row"><label class="button secondary file-button" for="scene-panorama-file">Выбрать изображение</label><input id="scene-panorama-file" type="file" accept="image/*" hidden><span class="file-note">Можно выбрать JPG или PNG</span></div><input id="scene-panorama" type="text" placeholder="Или укажите относительный путь вручную"><div id="scene-panorama-preview" class="single-preview"></div></div><div class="field full multires-settings"><label><input id="scene-multires-enabled" type="checkbox"> Использовать многорезолюционную панораму (Pannellum multires)</label><small>Папка тайлов должна быть подготовлена заранее по структуре Pannellum. Для обычного JPG/PNG оставьте выключенным.</small><label>Путь к папке multires<input id="scene-multires-base" type="text" placeholder="../media/panorama-tiles"></label><label>Шаблон тайла<input id="scene-multires-path" type="text" value="%l/%s%y_%x" placeholder="%l/%s%y_%x"></label><div class="inline-fields"><label>Расширение<input id="scene-multires-extension" type="text" value="jpg"></label><label>Размер тайла<input id="scene-multires-tile" type="number" min="128" max="2048" value="512"></label><label>Макс. уровень<input id="scene-multires-level" type="number" min="1" max="10" value="5"></label></div></div><label class="field">Начальный yaw<input id="scene-yaw" type="number" step="1"></label><label class="field">Начальный pitch<input id="scene-pitch" type="number" step="1"></label><label class="field">Угол обзора (hfov)<input id="scene-hfov" type="number" min="30" max="120" step="1"></label><label class="field">План / этаж<select id="scene-map"></select><small>Выберите план, затем можете просто нажать на него в блоке «Карты и планы», чтобы поставить точку этой панорамы.</small></label><label class="field">Позиция X (0–1)<input id="scene-x" type="number" min="0" max="1" step="0.01"><small>0 — левый край, 1 — правый.</small></label><label class="field">Позиция Y (0–1)<input id="scene-y" type="number" min="0" max="1" step="0.01"><small>0 — верх, 1 — низ.</small></label></div>
+        </div>
+        <div class="panel-card editor-preview-card"><div class="card-heading"><div><h3>Панорамный холст</h3><p>Осмотрите панораму. Затем добавьте маркер и укажите его положение.</p></div><div class="inline-actions"><select id="hotspot-new-type" aria-label="Тип нового маркера"><option value="info">Информация</option><option value="scene">Переход</option></select><select id="hotspot-new-target" aria-label="Назначение нового маркера"></select><button id="place-hotspot" class="button primary" disabled>＋ Разместить</button></div></div><div id="editor-panorama" class="editor-panorama"><div class="empty-state">Выберите панораму с доступным изображением.</div></div><p id="editor-preview-status" class="editor-preview-status">Сначала выберите панораму.</p></div>
+      </div>
+      <div id="tab-hotspots" class="tab-panel embedded-panel">
+        <div class="panel-card"><div class="card-heading"><div><h3>Интерактивность выбранной панорамы</h3><p>Переходы связывают панорамы между собой. Информационные маркеры открывают карточки.</p></div></div><div id="hotspot-list" class="hotspot-list"></div><div id="empty-hotspots" class="empty-state">Выберите панораму, чтобы управлять её маркерами.</div></div>
+        <div class="panel-card"><div class="card-heading"><div><h3>Карточки информации</h3><p>Карточки открываются из информационных маркеров. Добавьте главное фото, галерею, видео и ссылку — они будут показаны посетителю в Viewer.</p></div><button id="add-card" class="button secondary">＋ Создать карточку</button></div><div id="cards-list" class="cards-list"></div></div>
+      </div>
+    </section>
+
+    <footer class="workspace-footer"><div><b>Не забудьте сохранить проект</b><span>Изменения автоматически сохраняются в этом браузере. Экспорт ZIP содержит Viewer и локальные медиафайлы для переноса или публикации.</span></div><button id="footer-export" class="button primary">Экспортировать ZIP / резервную копию</button></footer>
+  </main>
+  <script src="../engine/pannellum/pannellum.js"></script>
+  <script src="./editor.js"></script>
+</body>
+</html>

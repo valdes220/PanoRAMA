@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Ajv = require('ajv/dist/2020');
-const root = path.resolve(__dirname, '../source__v0.8.1.18/work_08118');
+const root = path.resolve(__dirname, '../source__v0.8.1.19/work_08119');
 const read = p => fs.readFileSync(path.join(root,p),'utf8');
 const schema = JSON.parse(read('shared/project.schema.json'));
 const project = JSON.parse(read('projects/demo-tour/project.json'));
