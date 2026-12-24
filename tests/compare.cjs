@@ -9,7 +9,7 @@ function inventory(root){
   walk(root);return map;
 }
 const old=inventory(path.resolve(__dirname,'../source__v0.8.1.14'));
-const current=inventory(path.resolve(__dirname,'../source__v0.8.1.21/work_08121'));
+const current=inventory(path.resolve(__dirname,'../source__v0.8.1.22/work_08122'));
 const result={oldFiles:old.size,currentFiles:current.size,
   added:[...current.keys()].filter(k=>!old.has(k)),
   removed:[...old.keys()].filter(k=>!current.has(k)),

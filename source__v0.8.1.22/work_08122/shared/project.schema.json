@@ -1,0 +1,752 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/360-tour/project.schema.json",
+  "title": "360 Tour Project",
+  "description": "Project model for the 360 Tour Platform. schemaVersion 2.1.0 is the normalized model used by Editor and Viewer.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "startSceneId",
+    "scenes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": [
+        "1.0.0",
+        "2.0.0",
+        "2.1.0"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "startSceneId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "viewer": {
+      "$ref": "#/$defs/viewerSettings"
+    },
+    "maps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/map"
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/panoramaScene"
+      }
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/card"
+      }
+    },
+    "overview": {
+      "$ref": "#/$defs/legacyOverview"
+    },
+    "overviewScenes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/overviewScene"
+      }
+    },
+    "activeOverviewSceneId": {
+      "type": "string"
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/overviewObject"
+      }
+    },
+    "showrooms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/showroom"
+      }
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "string",
+      "minLength": 0
+    },
+    "point2d": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "hitArea": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "w": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "polygon": {
+      "type": "object",
+      "required": [
+        "points"
+      ],
+      "properties": {
+        "closed": {
+          "type": "boolean"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point2d"
+          }
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "frameIndex",
+              "points"
+            ],
+            "properties": {
+              "frameIndex": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "closed": {
+                "type": "boolean"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/point2d"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "viewerSettings": {
+      "type": "object",
+      "properties": {
+        "showProjectTitle": {
+          "type": "boolean"
+        },
+        "showSceneList": {
+          "type": "boolean"
+        },
+        "showMap": {
+          "type": "boolean"
+        },
+        "showFullscreen": {
+          "type": "boolean"
+        },
+        "showHotspotLabels": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "map": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "image"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "image": {
+          "$ref": "#/$defs/asset"
+        }
+      },
+      "additionalProperties": true
+    },
+    "hotspot": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "title",
+        "pitch",
+        "yaw"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "scene",
+            "info"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "targetSceneId": {
+          "type": "string"
+        },
+        "cardId": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "scene"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "targetSceneId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "info"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "cardId"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "panoramaScene": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "panorama"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "panorama": {
+          "$ref": "#/$defs/asset"
+        },
+        "initialView": {
+          "type": "object",
+          "properties": {
+            "yaw": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "pitch": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "hfov": {
+              "type": "number",
+              "minimum": 30,
+              "maximum": 120
+            }
+          },
+          "additionalProperties": true
+        },
+        "mapPosition": {
+          "type": "object",
+          "required": [
+            "mapId",
+            "x",
+            "y"
+          ],
+          "properties": {
+            "mapId": {
+              "type": "string"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": true
+        },
+        "multires": {
+          "type": "object",
+          "required": [
+            "basePath"
+          ],
+          "properties": {
+            "basePath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string"
+            },
+            "extension": {
+              "type": "string"
+            },
+            "tileResolution": {
+              "type": "integer",
+              "minimum": 128,
+              "maximum": 2048
+            },
+            "maxLevel": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "additionalProperties": true
+        },
+        "hotspots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hotspot"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "card": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "image": {
+          "$ref": "#/$defs/asset"
+        },
+        "video": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "linkLabel": {
+          "type": "string"
+        },
+        "gallery": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "objectModule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "overviewObject": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "image": {
+          "$ref": "#/$defs/asset"
+        },
+        "gallery": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset"
+          }
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/objectModule"
+          }
+        },
+        "showroomId": {
+          "type": "string"
+        },
+        "hitArea": {
+          "$ref": "#/$defs/hitArea"
+        },
+        "hitAreas": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/hitArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "polygon": {
+          "$ref": "#/$defs/polygon"
+        },
+        "outlineColor": {
+          "type": "string"
+        },
+        "fillOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "fillColor": {
+          "type": "string"
+        },
+        "video": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "linkLabel": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "overviewTransition": {
+      "type": "object",
+      "required": [
+        "id",
+        "targetSceneId",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "targetSceneId": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "overviewScene": {
+      "type": "object",
+      "required": [
+        "id",
+        "frames"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset"
+          }
+        },
+        "startFrame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dragSensitivityPx": {
+          "type": "number",
+          "minimum": 1
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/overviewObject"
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/overviewTransition"
+          }
+        },
+        "markers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/overviewMarker"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "showroom": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "startSceneId",
+        "sceneIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "startSceneId": {
+          "type": "string"
+        },
+        "sceneIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "legacyOverview": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset"
+          }
+        },
+        "startFrame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dragSensitivityPx": {
+          "type": "number",
+          "minimum": 1
+        },
+        "interaction": {
+          "type": "string"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/overviewObject"
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/overviewTransition"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "overviewMarker": {
+      "type": "object",
+      "required": [
+        "id",
+        "x",
+        "y",
+        "targetType",
+        "targetId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "targetType": {
+          "enum": [
+            "showroom",
+            "overview",
+            "panorama",
+            "object",
+            "card"
+          ]
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "targetShowroomId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -67,7 +67,7 @@ test('Editor autosave survives reload and opens matching Viewer', async ({page},
 test('JSON import and ZIP export round-trip', async ({page}, info) => {
   await page.goto('/editor/');
   await expect(page.locator('#page-title')).toContainText('Архитектурный проект');
-  await page.locator('#import-file').setInputFiles(path.resolve('source__v0.8.1.21/work_08121/projects/demo-tour/project.json'));
+  await page.locator('#import-file').setInputFiles(path.resolve('source__v0.8.1.22/work_08122/projects/demo-tour/project.json'));
   await expect(page.locator('#save-status')).toContainText('Сохранено локально');
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#export-button').click();
@@ -121,8 +121,8 @@ test('Website root opens the demo Viewer', async ({page}) => {
 test('Standalone package URL takes precedence over a stale local project', async ({page}) => {
   const siteBase = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:19413';
   const siteUrl = value => new URL(value, siteBase.replace(/\/$/,'')+'/').href;
-  const packageProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.21/work_08121/tours/demo-tour-publish/project.json'),'utf8'));
-  const staleProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.21/work_08121/projects/demo-tour/project.json'),'utf8'));
+  const packageProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.22/work_08122/tours/demo-tour-publish/project.json'),'utf8'));
+  const staleProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.22/work_08122/projects/demo-tour/project.json'),'utf8'));
   staleProject.title = 'Устаревший проект из локального хранилища';
   const assetRequests = [];
   page.on('request', request=>{if(request.url().includes('/tours/demo-tour-publish/assets/')) assetRequests.push(request.url());});
@@ -175,4 +175,26 @@ test('Viewer keeps long guest content inside scrollable mobile cards', async ({p
   expect(card.height).toBeLessThanOrEqual(card.viewport);
   expect(card.scrollHeight).toBeGreaterThan(card.height);
   await page.screenshot({path:info.outputPath('viewer-long-mobile-card.png'),fullPage:true});
+});
+
+test('Viewer exposes and opens overview objects by touch', async ({browser}, info) => {
+  const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const touchPage = await context.newPage();
+  try {
+    await touchPage.goto('/viewer/');
+    const hotspot = touchPage.locator('.object-hotspot').first();
+    await expect(hotspot).toBeVisible();
+    const appearance = await hotspot.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,label:getComputedStyle(el,'::after').content}));
+    expect(appearance.label).not.toBe('none');
+    expect(appearance.label).not.toBe('none');
+    await touchPage.screenshot({path:info.outputPath('viewer-touch-overview.png')});
+    const box = await hotspot.boundingBox();
+    const x = Math.max(2,Math.min(388,box.x+box.width/2));
+    const y = Math.max(2,Math.min(842,box.y+box.height/2));
+    await touchPage.touchscreen.tap(x,y);
+    await expect(touchPage.locator('#object-card')).toBeVisible();
+    await expect(touchPage.locator('#object-card-title')).toContainText('Главное здание');
+  } finally {
+    await context.close();
+  }
 });

@@ -1,6 +1,6 @@
 {
   "oldFiles": 51,
-  "currentFiles": 104,
+  "currentFiles": 105,
   "added": [
     "02_╨в╨╡╨║╤Г╤Й╨╕╨╣_╨┐╤А╨╛╨│╤А╨╡╤Б╤Б_360_Tour_Platform.md",
     "02_╨в╨╡╨║╤Г╤Й╨╕╨╣_╨┐╤А╨╛╨│╤А╨╡╤Б╤Б_360_Tour_Platform_v0.8.1.12.md",
@@ -11,6 +11,7 @@
     "CHANGELOG_v0.8.1.19.md",
     "CHANGELOG_v0.8.1.20.md",
     "CHANGELOG_v0.8.1.21.md",
+    "CHANGELOG_v0.8.1.22.md",
     "index.html",
     "tours/.gitkeep",
     "tours/demo-tour-publish/assets/0001-masterplan-jpg.jpg",
