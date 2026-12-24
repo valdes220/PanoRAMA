@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const root = path.resolve(__dirname, '../source__v0.8.1.19/work_08119');
+const root = path.resolve(__dirname, '../source__v0.8.1.20/work_08120');
 const files = [];
 function walk(dir) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
@@ -16,7 +16,7 @@ function walk(dir) {
 }
 walk(root);
 files.sort((a,b)=>a.path.localeCompare(b.path));
-const out = {source:'source__v0.8.1.19/work_08119',fileCount:files.length,
+const out = {source:'source__v0.8.1.20/work_08120',fileCount:files.length,
   totalBytes:files.reduce((n,f)=>n+f.bytes,0),files};
-fs.writeFileSync(path.resolve(__dirname,'../reports/SOURCE_INVENTORY_v0.8.1.19.json'),JSON.stringify(out,null,2)+'\n');
+fs.writeFileSync(path.resolve(__dirname,'../reports/SOURCE_INVENTORY_v0.8.1.20.json'),JSON.stringify(out,null,2)+'\n');
 console.log(files.length+' files, '+out.totalBytes+' bytes');

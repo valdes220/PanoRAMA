@@ -1,5 +1,6 @@
 const {test: base, expect} = require('@playwright/test');
 const path = require('node:path');
+const fs = require('node:fs');
 const test = base.extend({
   page: async ({page}, use, info) => {
     const errors = [];
@@ -66,7 +67,7 @@ test('Editor autosave survives reload and opens matching Viewer', async ({page},
 test('JSON import and ZIP export round-trip', async ({page}, info) => {
   await page.goto('/editor/');
   await expect(page.locator('#page-title')).toContainText('Архитектурный проект');
-  await page.locator('#import-file').setInputFiles(path.resolve('source__v0.8.1.19/work_08119/projects/demo-tour/project.json'));
+  await page.locator('#import-file').setInputFiles(path.resolve('source__v0.8.1.20/work_08120/projects/demo-tour/project.json'));
   await expect(page.locator('#save-status')).toContainText('Сохранено локально');
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#export-button').click();
@@ -115,4 +116,31 @@ test('Website root opens the demo Viewer', async ({page}) => {
   await page.goto('/');
   await expect(page).toHaveURL(/viewer\/\?project=\.\.\/projects\/demo-tour\/project\.json$/);
   await expect(page.locator('#project-title')).toContainText('Архитектурный проект');
+});
+
+test('Standalone package URL takes precedence over a stale local project', async ({page}) => {
+  const packageProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.20/work_08120/tours/demo-tour-publish/project.json'),'utf8'));
+  const staleProject = JSON.parse(fs.readFileSync(path.resolve('source__v0.8.1.20/work_08120/projects/demo-tour/project.json'),'utf8'));
+  staleProject.title = 'Устаревший проект из локального хранилища';
+  const assetRequests = [];
+  page.on('request', request=>{if(request.url().includes('/tours/demo-tour-publish/assets/')) assetRequests.push(request.url());});
+  await page.goto('/editor/');
+  await page.evaluate(async project=>{
+    localStorage.setItem('360-tour-last-project-id',project.id);
+    await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('360-tour-editor',3);
+      request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('projects'))db.createObjectStore('projects');if(!db.objectStoreNames.contains('backups'))db.createObjectStore('backups');};
+      request.onerror=()=>reject(request.error);
+      request.onsuccess=()=>{const db=request.result,tx=db.transaction('projects','readwrite');tx.objectStore('projects').put({project,revision:1},`project:${project.id}`);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>reject(tx.error);};
+    });
+  },staleProject);
+  await page.goto('/tours/demo-tour-publish/viewer/index.html?project=../project.json');
+  await expect(page.locator('#project-title')).toHaveText(packageProject.title);
+  await expect(page.locator('#loading-state')).toBeHidden();
+  await expect(page.locator('#error-state')).toBeHidden();
+  await page.getByRole('button',{name:'Главное здание'}).click();
+  await page.locator('#open-showroom').click();
+  await expect(page.locator('#loading-state')).toBeHidden();
+  await expect(page.locator('#error-state')).toBeHidden();
+  expect(assetRequests.some(url=>url.includes('/assets/0002-entrance-jpg.jpg'))).toBe(true);
 });
